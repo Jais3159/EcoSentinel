@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather & Climate — EcoSentinel</title>
+  <meta name="description" content="Real-time weather monitoring and 5-day forecasts for major Indian cities.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🌍</text></svg>">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="navbar__brand">
+      <div class="navbar__logo">🌍</div>
+      <div class="navbar__title">Eco<span>Sentinel</span></div>
+    </a>
+    <div class="navbar__toggle" id="nav-toggle"><span></span><span></span><span></span></div>
+    <div class="navbar__nav" id="nav-menu">
+      <a href="index.html" class="navbar__link"><span class="nav-icon">🏠</span> Home</a>
+      <a href="dashboard.html" class="navbar__link"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="pollution.html" class="navbar__link"><span class="nav-icon">🏭</span> Pollution</a>
+      <a href="water.html" class="navbar__link"><span class="nav-icon">💧</span> Water</a>
+      <a href="wildlife.html" class="navbar__link"><span class="nav-icon">🦁</span> Wildlife</a>
+      <a href="weather.html" class="navbar__link active"><span class="nav-icon">🌤️</span> Weather</a>
+      <a href="disasters.html" class="navbar__link"><span class="nav-icon">🚨</span> Disasters</a>
+      <a href="intelligence.html" class="navbar__link"><span class="nav-icon">🧠</span> Intelligence</a>
+    </div>
+  </nav>
+
+  <!-- PAGE CONTENT -->
+  <main class="page">
+    <div class="page__header">
+      <div class="page__header-inner">
+        <div class="page__breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="separator">/</span>
+          <span>Weather & Climate</span>
+        </div>
+        <h1 class="page__title">
+          <span class="page__title-icon">🌤️</span>
+          Weather & Climate
+        </h1>
+        <p class="page__subtitle">Real-time local meteorology and 5-day daily forecasts across major Indian cities</p>
+      </div>
+    </div>
+
+    <div class="page__content">
+      <!-- City Selector -->
+      <div class="city-selector" style="margin-bottom: var(--space-6);">
+        <span class="city-selector__label">Select City:</span>
+        <div class="city-pills" id="weather-city-pills">
+          <button class="city-pill active" data-city="New Delhi">New Delhi</button>
+          <button class="city-pill" data-city="Mumbai">Mumbai</button>
+          <button class="city-pill" data-city="Bangalore">Bangalore</button>
+          <button class="city-pill" data-city="Chennai">Chennai</button>
+          <button class="city-pill" data-city="Kolkata">Kolkata</button>
+          <button class="city-pill" data-city="Hyderabad">Hyderabad</button>
+          <button class="city-pill" data-city="Pune">Pune</button>
+          <button class="city-pill" data-city="Ahmedabad">Ahmedabad</button>
+        </div>
+      </div>
+
+      <!-- Current Weather Hero Grid -->
+      <div class="weather-hero" style="display: grid; grid-template-columns: 320px 1fr; gap: var(--space-6); margin-bottom: var(--space-8);">
+        <!-- Current Main Card -->
+        <div class="weather-card-glass" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--space-6); text-align: center; position: relative;">
+          <div class="weather-condition-icon" id="weather-main-icon" style="font-size: 5rem; margin-bottom: var(--space-2); filter: drop-shadow(0 0 15px rgba(0, 212, 170, 0.4));">☀️</div>
+          <div class="weather-temp" id="weather-temp" style="font-size: 3.5rem; font-weight: 800; font-family: var(--font-heading); color: #fff; margin-bottom: 2px;">--°C</div>
+          <div class="weather-desc" id="weather-desc" style="font-size: 1.15rem; font-weight: 600; color: var(--color-success); margin-bottom: var(--space-4);">Loading...</div>
+          <div class="weather-feels" id="weather-feels" style="opacity: 0.75; font-size: var(--text-sm);">Feels Like: --°C</div>
+          <div class="weather-last-update" style="font-size: 0.7rem; opacity: 0.5; margin-top: var(--space-4);">Last Updated: <span id="weather-update-time">--:--</span></div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4);">
+          <div class="weather-metric-box">
+            <span class="weather-metric-icon">💧</span>
+            <div>
+              <div class="weather-metric-label">Humidity</div>
+              <div class="weather-metric-value" id="weather-humidity">--%</div>
+            </div>
+          </div>
+          <div class="weather-metric-box">
+            <span class="weather-metric-icon">💨</span>
+            <div>
+              <div class="weather-metric-label">Wind Speed</div>
+              <div class="weather-metric-value" id="weather-wind-speed">-- km/h</div>
+            </div>
+          </div>
+          <div class="weather-metric-box">
+            <span class="weather-metric-icon">🧭</span>
+            <div>
+              <div class="weather-metric-label">Wind Direction</div>
+              <div class="weather-metric-value" id="weather-wind-deg">--°</div>
+            </div>
+          </div>
+          <div class="weather-metric-box">
+            <span class="weather-metric-icon">🌡️</span>
+            <div>
+              <div class="weather-metric-label">Barometer</div>
+              <div class="weather-metric-value" id="weather-pressure">-- hPa</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Day Daily Forecast -->
+      <h2 style="font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-6);">
+        🔮 5-Day Daily Forecast
+      </h2>
+      <div class="forecast-grid" id="weather-forecast-grid" style="margin-bottom: var(--space-8);">
+        <!-- Loaded by JS -->
+        <div class="skeleton" style="height: 140px;"></div>
+        <div class="skeleton" style="height: 140px;"></div>
+        <div class="skeleton" style="height: 140px;"></div>
+        <div class="skeleton" style="height: 140px;"></div>
+        <div class="skeleton" style="height: 140px;"></div>
+      </div>
+
+      <!-- Hourly Trends -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-4);">
+        <div class="chart-card">
+          <div class="chart-card__header">
+            <div class="chart-card__title">📈 Temperature Trend</div>
+            <div class="chart-card__subtitle">Fluctuations over the last 20 readings</div>
+          </div>
+          <div class="chart-card__body">
+            <div class="chart-wrapper">
+              <canvas id="weather-temp-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card__header">
+            <div class="chart-card__title">🌬️ Wind Speed Trend</div>
+            <div class="chart-card__subtitle">Wind velocity fluctuations in real-time</div>
+          </div>
+          <div class="chart-card__body">
+            <div class="chart-wrapper">
+              <canvas id="weather-wind-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/weather.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wildlife Tracking — EcoSentinel</title>
+  <meta name="description" content="Track 25 wildlife species across India's national parks with interactive maps, sighting data, and conservation status.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🌍</text></svg>">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="navbar__brand">
+      <div class="navbar__logo">🌍</div>
+      <div class="navbar__title">Eco<span>Sentinel</span></div>
+    </a>
+    <div class="navbar__toggle" id="nav-toggle"><span></span><span></span><span></span></div>
+    <div class="navbar__nav" id="nav-menu">
+      <a href="index.html" class="navbar__link"><span class="nav-icon">🏠</span> Home</a>
+      <a href="dashboard.html" class="navbar__link"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="pollution.html" class="navbar__link"><span class="nav-icon">🏭</span> Pollution</a>
+      <a href="water.html" class="navbar__link"><span class="nav-icon">💧</span> Water</a>
+      <a href="wildlife.html" class="navbar__link active"><span class="nav-icon">🦁</span> Wildlife</a>
+      <a href="weather.html" class="navbar__link"><span class="nav-icon">🌤️</span> Weather</a>
+      <a href="disasters.html" class="navbar__link"><span class="nav-icon">🚨</span> Disasters</a>
+      <a href="intelligence.html" class="navbar__link"><span class="nav-icon">🧠</span> Intelligence</a>
+    </div>
+  </nav>
+
+  <!-- PAGE -->
+  <main class="page">
+    <div class="page__header">
+      <div class="page__header-inner">
+        <div class="page__breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="separator">/</span>
+          <span>Wildlife Tracking</span>
+        </div>
+        <h1 class="page__title">
+          <span class="page__title-icon">🦁</span>
+          Wildlife Tracking
+        </h1>
+        <p class="page__subtitle">Track 25 species across India's national parks — sightings, migration, and conservation status</p>
+      </div>
+    </div>
+
+    <div class="page__content">
+      <div class="wildlife-layout">
+        <!-- Species Sidebar -->
+        <div class="species-sidebar">
+          <div class="species-sidebar__header">
+            <div class="species-sidebar__search">
+              <span class="species-sidebar__search-icon">🔍</span>
+              <input type="text" id="species-search" placeholder="Search species..." class="input">
+            </div>
+            <div class="species-sidebar__filters">
+              <button class="species-filter active" data-type="all">All</button>
+              <button class="species-filter" data-type="mammal">🐾 Mammal</button>
+              <button class="species-filter" data-type="bird">🦅 Bird</button>
+              <button class="species-filter" data-type="reptile">🐍 Reptile</button>
+              <button class="species-filter" data-type="marine">🐬 Marine</button>
+            </div>
+          </div>
+          <div class="species-list" id="species-list">
+            <!-- Populated by JS -->
+            <div class="skeleton" style="height: 60px; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 60px; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 60px; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 60px; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 60px; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 60px; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 60px; margin-bottom: 8px;"></div>
+            <div class="skeleton" style="height: 60px;"></div>
+          </div>
+        </div>
+
+        <!-- Wildlife Map -->
+        <div class="wildlife-map" style="position: relative;">
+          <div class="wildlife-map__body">
+            <div id="wildlife-map" class="map-container" style="height: 100%; min-height: 500px;"></div>
+          </div>
+
+          <!-- Species Detail Overlay (hidden by default) -->
+          <div class="species-detail" id="species-detail">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Conservation Overview -->
+      <div style="margin-top: var(--space-8);">
+        <div class="chart-card">
+          <div class="chart-card__header">
+            <div>
+              <div class="chart-card__title">🛡️ Conservation Status Overview</div>
+              <div class="chart-card__subtitle">IUCN classification of monitored species</div>
+            </div>
+          </div>
+          <div style="padding: var(--space-4);">
+            <div style="display: flex; gap: var(--space-4); flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 140px; text-align: center; padding: var(--space-4); background: rgba(255, 71, 87, 0.05); border: 1px solid rgba(255, 71, 87, 0.15); border-radius: var(--radius-md);">
+                <div style="font-size: var(--text-3xl); font-weight: 800; color: #ff4757; font-family: var(--font-heading);" id="count-cr">--</div>
+                <div style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 4px;">Critically Endangered</div>
+              </div>
+              <div style="flex: 1; min-width: 140px; text-align: center; padding: var(--space-4); background: rgba(255, 107, 122, 0.05); border: 1px solid rgba(255, 107, 122, 0.15); border-radius: var(--radius-md);">
+                <div style="font-size: var(--text-3xl); font-weight: 800; color: #ff6b7a; font-family: var(--font-heading);" id="count-en">--</div>
+                <div style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 4px;">Endangered</div>
+              </div>
+              <div style="flex: 1; min-width: 140px; text-align: center; padding: var(--space-4); background: rgba(255, 167, 38, 0.05); border: 1px solid rgba(255, 167, 38, 0.15); border-radius: var(--radius-md);">
+                <div style="font-size: var(--text-3xl); font-weight: 800; color: #ffa726; font-family: var(--font-heading);" id="count-vu">--</div>
+                <div style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 4px;">Vulnerable</div>
+              </div>
+              <div style="flex: 1; min-width: 140px; text-align: center; padding: var(--space-4); background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.15); border-radius: var(--radius-md);">
+                <div style="font-size: var(--text-3xl); font-weight: 800; color: #00d4aa; font-family: var(--font-heading);" id="count-lc">--</div>
+                <div style="font-size: var(--text-xs); color: var(--color-text-secondary); margin-top: 4px;">Least Concern</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/wildlife.js"></script>
+  <script>
+    // Populate conservation counts after species load
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Wait a bit for wildlife.js to load data
+      setTimeout(async () => {
+        const species = await API.get('/wildlife/species');
+        if (!species) return;
+
+        const counts = { CR: 0, EN: 0, VU: 0, LC: 0 };
+        species.forEach(s => {
+          const abbr = getConservationAbbr(s.conservation_status);
+          if (counts[abbr] !== undefined) counts[abbr]++;
+          else if (abbr === 'NT') counts['LC']++;
+        });
+
+        const countCr = document.getElementById('count-cr');
+        const countEn = document.getElementById('count-en');
+        const countVu = document.getElementById('count-vu');
+        const countLc = document.getElementById('count-lc');
+
+        if (countCr) animateCounter(countCr, counts.CR, 1000);
+        if (countEn) animateCounter(countEn, counts.EN, 1000);
+        if (countVu) animateCounter(countVu, counts.VU, 1000);
+        if (countLc) animateCounter(countLc, counts.LC, 1000);
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

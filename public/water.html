@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Quality Analysis — EcoSentinel</title>
+  <meta name="description" content="Monitor water quality across India's rivers, lakes, and lagoons with interactive maps and real-time metrics.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🌍</text></svg>">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="navbar__brand">
+      <div class="navbar__logo">🌍</div>
+      <div class="navbar__title">Eco<span>Sentinel</span></div>
+    </a>
+    <div class="navbar__toggle" id="nav-toggle"><span></span><span></span><span></span></div>
+    <div class="navbar__nav" id="nav-menu">
+      <a href="index.html" class="navbar__link"><span class="nav-icon">🏠</span> Home</a>
+      <a href="dashboard.html" class="navbar__link"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="pollution.html" class="navbar__link"><span class="nav-icon">🏭</span> Pollution</a>
+      <a href="water.html" class="navbar__link active"><span class="nav-icon">💧</span> Water</a>
+      <a href="wildlife.html" class="navbar__link"><span class="nav-icon">🦁</span> Wildlife</a>
+      <a href="weather.html" class="navbar__link"><span class="nav-icon">🌤️</span> Weather</a>
+      <a href="disasters.html" class="navbar__link"><span class="nav-icon">🚨</span> Disasters</a>
+      <a href="intelligence.html" class="navbar__link"><span class="nav-icon">🧠</span> Intelligence</a>
+    </div>
+  </nav>
+
+  <!-- PAGE -->
+  <main class="page">
+    <div class="page__header">
+      <div class="page__header-inner">
+        <div class="page__breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="separator">/</span>
+          <span>Water Quality</span>
+        </div>
+        <h1 class="page__title">
+          <span class="page__title-icon">💧</span>
+          Water Quality Analysis
+        </h1>
+        <p class="page__subtitle">Monitor water health across rivers, lakes, and lagoons with real-time metrics and interactive maps</p>
+      </div>
+    </div>
+
+    <div class="page__content">
+      <div class="water-layout">
+        <!-- Map + Chart Column -->
+        <div>
+          <!-- Map -->
+          <div class="chart-card" style="margin-bottom: var(--space-6);">
+            <div class="chart-card__header">
+              <div>
+                <div class="chart-card__title">🗺️ Monitoring Stations</div>
+                <div class="chart-card__subtitle">Click a marker to view station details</div>
+              </div>
+              <div class="live-badge">Live</div>
+            </div>
+            <div id="water-map" class="map-container" style="height: 400px;"></div>
+          </div>
+
+          <!-- Trend Chart -->
+          <div class="chart-card" style="margin-bottom: var(--space-6);">
+            <div class="chart-card__header">
+              <div>
+                <div class="chart-card__title">📈 Water Quality Trends</div>
+                <div class="chart-card__subtitle">pH, Dissolved Oxygen & Turbidity over time</div>
+              </div>
+            </div>
+            <div class="chart-card__body">
+              <div class="chart-wrapper chart-wrapper--tall">
+                <canvas id="water-trend-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Station List -->
+          <div class="chart-card">
+            <div class="chart-card__header">
+              <div>
+                <div class="chart-card__title">📋 All Stations</div>
+                <div class="chart-card__subtitle">Click to select a station</div>
+              </div>
+            </div>
+            <div id="station-list" class="station-list" style="padding: var(--space-4);">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Station Detail Panel -->
+        <div class="station-panel">
+          <div class="station-panel__header">
+            <div class="station-panel__title">📊 Station Detail</div>
+          </div>
+          <div class="station-panel__body">
+            <div id="panel-station-name" class="station-panel__name">Select a station</div>
+            <div id="panel-station-location" class="station-panel__location">
+              📍 Click a marker on the map
+            </div>
+
+            <!-- WQI Gauge -->
+            <div class="wqi-section">
+              <div class="wqi-label">Water Quality Index</div>
+              <div id="wqi-gauge" style="position: relative; width: 140px; height: 140px; margin: 0 auto;">
+                <div style="text-align: center; padding-top: 50px; color: var(--color-text-muted);">--</div>
+              </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="water-metrics" style="margin-top: var(--space-6);">
+              <div class="water-metric">
+                <span class="water-metric__label">pH Level</span>
+                <span class="water-metric__value" id="metric-ph">--</span>
+              </div>
+              <div class="water-metric">
+                <span class="water-metric__label">Turbidity</span>
+                <span class="water-metric__value" id="metric-turbidity">--</span>
+              </div>
+              <div class="water-metric">
+                <span class="water-metric__label">Dissolved O₂</span>
+                <span class="water-metric__value" id="metric-do">--</span>
+              </div>
+              <div class="water-metric">
+                <span class="water-metric__label">Conductivity</span>
+                <span class="water-metric__value" id="metric-conductivity">--</span>
+              </div>
+              <div class="water-metric">
+                <span class="water-metric__label">Temperature</span>
+                <span class="water-metric__value" id="metric-temp">--</span>
+              </div>
+              <div class="water-metric">
+                <span class="water-metric__label">TDS</span>
+                <span class="water-metric__value" id="metric-tds">--</span>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div style="margin-top: var(--space-6); padding: var(--space-4); background: rgba(255,255,255,0.02); border-radius: var(--radius-md); border: 1px solid var(--color-border);">
+              <div style="font-size: var(--text-xs); font-weight: 600; margin-bottom: var(--space-3); color: var(--color-text-secondary);">WQI SCALE</div>
+              <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+                <div style="display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs);">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: #00d4aa;"></span> 80-100: Excellent
+                </div>
+                <div style="display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs);">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: #48cae4;"></span> 60-79: Good
+                </div>
+                <div style="display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs);">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: #ffa726;"></span> 40-59: Fair
+                </div>
+                <div style="display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs);">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: #ff4757;"></span> 20-39: Poor
+                </div>
+                <div style="display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs);">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: #8b0000;"></span> 0-19: Critical
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/water.js"></script>
+</body>
+</html>

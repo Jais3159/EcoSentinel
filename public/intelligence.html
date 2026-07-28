@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Environmental Intelligence Engine — EcoSentinel</title>
+  <meta name="description" content="AI Decision Intelligence System providing predictive modeling, explainable risk assessment, role-based recommendations, and scenario simulations.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🧠</text></svg>">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="navbar__brand">
+      <div class="navbar__logo">🌍</div>
+      <div class="navbar__title">Eco<span>Sentinel</span></div>
+    </a>
+    <div class="navbar__toggle" id="nav-toggle"><span></span><span></span><span></span></div>
+    <div class="navbar__nav" id="nav-menu">
+      <a href="index.html" class="navbar__link"><span class="nav-icon">🏠</span> Home</a>
+      <a href="dashboard.html" class="navbar__link"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="pollution.html" class="navbar__link"><span class="nav-icon">🏭</span> Pollution</a>
+      <a href="water.html" class="navbar__link"><span class="nav-icon">💧</span> Water</a>
+      <a href="wildlife.html" class="navbar__link"><span class="nav-icon">🦁</span> Wildlife</a>
+      <a href="weather.html" class="navbar__link"><span class="nav-icon">🌤️</span> Weather</a>
+      <a href="disasters.html" class="navbar__link"><span class="nav-icon">🚨</span> Disasters</a>
+      <a href="intelligence.html" class="navbar__link active"><span class="nav-icon">🧠</span> Intelligence</a>
+    </div>
+  </nav>
+
+  <!-- MAIN PAGE CONTENT -->
+  <main class="page">
+    <div class="page__header">
+      <div class="page__header-inner">
+        <div class="page__breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="separator">/</span>
+          <span>Decision Intelligence</span>
+        </div>
+        <h1 class="page__title">
+          <span class="page__title-icon">🧠</span>
+          Environmental Intelligence Engine
+        </h1>
+        <p class="page__subtitle">AI-Powered Predictive Modeling, Causal Graphs, and Decision Support Systems</p>
+      </div>
+    </div>
+
+    <div class="page__content">
+      
+      <!-- TOP GRID: Health Score & AI Assistant -->
+      <div class="intelligence-grid">
+        <!-- AI Orchestrator Chat Panel -->
+        <div class="intel-card">
+          <h2 class="section-title" style="margin-bottom: var(--space-4);">🤖 AI Assistant Orchestrator</h2>
+          <div class="ai-chat">
+            <div class="ai-chat__messages" id="chat-messages">
+              <div class="chat-bubble chat-bubble--assistant">
+                <p>Hello! I am the **Environmental Intelligence Engine Orchestrator**.</p>
+                <p>I synthesize predictions, causal connections, risk assessments, and recommendations to answer complex questions.</p>
+                <p>Ask me about city risks, forecasts, safety guidelines, or run a simulated weather scenario.</p>
+              </div>
+            </div>
+            <div class="ai-chat__input-area">
+              <input type="text" class="ai-chat__input" id="chat-input" placeholder="e.g. Will Delhi become dangerous tomorrow?..." autocomplete="off">
+              <button class="ai-chat__send-btn" id="chat-send-btn">Ask AI</button>
+            </div>
+            <div class="suggested-queries">
+              <button class="suggested-query-btn" data-query="Will Delhi become dangerous tomorrow?">Will Delhi become dangerous?</button>
+              <button class="suggested-query-btn" data-query="Which city has the highest risk?">Highest Risk City?</button>
+              <button class="suggested-query-btn" data-query="Is it safe to jog in Mumbai?">Safe to jog in Mumbai?</button>
+              <button class="suggested-query-btn" data-query="What should schools do in Delhi?">School Guidelines (Delhi)?</button>
+              <button class="suggested-query-btn" data-query="How accurate are your predictions?">Model Accuracy Stats?</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Health Score Gauge -->
+        <div class="intel-card health-score-card">
+          <h2 class="section-title" style="text-align: center; margin-bottom: var(--space-4);">🌍 Environmental Health</h2>
+          <div class="health-score-container">
+            <div class="health-score-gauge" id="health-gauge">
+              <div class="health-score-inner">
+                <div class="health-score-value" id="health-val">74</div>
+                <div class="health-score-label">Index</div>
+              </div>
+            </div>
+            <div class="health-score-status" id="health-status">🟢 STABLE STATUS</div>
+            <p style="font-size: var(--text-xs); color: var(--color-text-muted); text-align: center; margin-top: var(--space-4); line-height: 1.5;">
+              Composite national health score computed across AQI (30%), Water WQI (25%), Weather stability (15%), Disasters (15%), and Wildlife sightings (15%).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE GRID: What-If Simulator & Predictive Analytics -->
+      <div class="intelligence-grid">
+        <!-- Predictions Panel -->
+        <div class="intel-card intel-card--cyan">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+            <h2 class="section-title">📈 Predictive Analytics Engine</h2>
+            <div>
+              <label for="city-select" style="font-size: var(--text-sm); font-weight: 600; color: var(--color-text-secondary); margin-right: var(--space-2);">Focus City:</label>
+              <select id="city-select" class="form-control" style="padding: var(--space-1) var(--space-5) var(--space-1) var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm); height: auto; display: inline-block; width: auto; background-color: var(--color-bg-tertiary);">
+                <option value="New Delhi" selected>New Delhi</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Kolkata">Kolkata</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Pune">Pune</option>
+                <option value="Ahmedabad">Ahmedabad</option>
+              </select>
+            </div>
+          </div>
+          
+          <table class="intel-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Current</th>
+                <th>24 Hours</th>
+                <th>48 Hours</th>
+                <th>Confidence</th>
+                <th>Risk Level</th>
+                <th>Explainability</th>
+              </tr>
+            </thead>
+            <tbody id="predictions-body">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- What-If Simulator Sliders -->
+        <div class="intel-card intel-card--cyan">
+          <h2 class="section-title" style="margin-bottom: var(--space-4);">🎛️ What-If Simulator</h2>
+          <div class="what-if-controls">
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">🌡️ Temperature Shift</span>
+                <span class="slider-value-badge" id="temp-val-badge">+0°C</span>
+              </div>
+              <input type="range" class="sim-slider" id="temp-slider" min="-10" max="10" value="0">
+            </div>
+            
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">🌧️ Rainfall Offset</span>
+                <span class="slider-value-badge" id="rain-val-badge">+0mm</span>
+              </div>
+              <input type="range" class="sim-slider" id="rain-slider" min="-50" max="100" value="0">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">💨 Wind Speed Shift</span>
+                <span class="slider-value-badge" id="wind-val-badge">+0 km/h</span>
+              </div>
+              <input type="range" class="sim-slider" id="wind-slider" min="-10" max="15" value="0">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <span class="slider-name">🏭 Industrial Emissions</span>
+                <span class="slider-value-badge" id="emissions-val-badge">+0%</span>
+              </div>
+              <input type="range" class="sim-slider" id="emissions-slider" min="-50" max="50" value="0">
+            </div>
+
+            <button class="ai-chat__send-btn" id="reset-sim-btn" style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border); color: #fff; margin-top: var(--space-2);">Reset Simulator</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DECISION ENGINE & RECOMMENDATIONS -->
+      <div class="intel-card" style="margin-bottom: var(--space-8);">
+        <h2 class="section-title" style="margin-bottom: var(--space-6);">🎯 Decision & Recommendation Engine Pipeline</h2>
+        
+        <!-- Causal Decisions Grid -->
+        <h3 style="font-size: var(--text-sm); text-transform: uppercase; color: var(--color-text-muted); margin-bottom: var(--space-4); letter-spacing: 0.05em; font-weight: 700;">🎯 Evidence-Based Decisions</h3>
+        <div class="decisions-grid" id="decisions-container">
+          <!-- Dynamically populated cards -->
+        </div>
+
+        <!-- Role Recommendations Tabs -->
+        <h3 style="font-size: var(--text-sm); text-transform: uppercase; color: var(--color-text-muted); margin-bottom: var(--space-4); letter-spacing: 0.05em; font-weight: 700;">💡 Role-Specific Recommendations</h3>
+        <div class="tabs-header">
+          <button class="tab-btn active" data-role="Citizen">🧑 Citizen</button>
+          <button class="tab-btn" data-role="Schools">🏫 Schools</button>
+          <button class="tab-btn" data-role="Farmer">🌾 Farmer</button>
+          <button class="tab-btn" data-role="Government">🏛️ Government</button>
+          <button class="tab-btn" data-role="Industry">🏭 Industry</button>
+        </div>
+
+        <div id="recommendations-tabs-content">
+          <!-- Tab panels populated dynamically -->
+        </div>
+      </div>
+
+      <!-- RISK ASSESSMENT MAP & LEARNING FEEDBACK -->
+      <div class="intelligence-grid">
+        <!-- City Risk Map -->
+        <div class="intel-card intel-card--accent">
+          <h2 class="section-title" style="margin-bottom: var(--space-4);">⚡ Regional Risk Matrix Map</h2>
+          <div id="risk-map" style="height: 350px; border-radius: var(--radius-md); border: 1px solid var(--color-border); z-index: 1;"></div>
+        </div>
+
+        <!-- Learning Feedback Loop -->
+        <div class="intel-card intel-card--accent">
+          <h2 class="section-title" style="margin-bottom: var(--space-4);">🔄 Learning Feedback Loop</h2>
+          <div class="learning-stats-grid">
+            <div class="stat-circle-box">
+              <div style="font-size: 2.25rem; font-weight: 900; font-family: var(--font-heading); color: var(--color-emerald);" id="accuracy-rate">91.4%</div>
+              <div style="font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase; margin-top: var(--space-1);">AI Accuracy</div>
+              <div style="font-size: 0.7rem; opacity: 0.5; margin-top: var(--space-2);" id="feedback-count">35 validations</div>
+            </div>
+            <div>
+              <h3 style="font-size: var(--text-xs); text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: var(--space-2); font-weight: 700;">Recent Predictions Log:</h3>
+              <div class="feedback-log" id="feedback-log">
+                <!-- Dynamically populated logs -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/intelligence.js"></script>
+</body>
+</html>

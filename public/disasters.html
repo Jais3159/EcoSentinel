@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disaster Command Center — EcoSentinel</title>
+  <meta name="description" content="Real-time disaster management alerts, emergency helpline directory, and public incident reporting map for India.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🌍</text></svg>">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="navbar__brand">
+      <div class="navbar__logo">🌍</div>
+      <div class="navbar__title">Eco<span>Sentinel</span></div>
+    </a>
+    <div class="navbar__toggle" id="nav-toggle"><span></span><span></span><span></span></div>
+    <div class="navbar__nav" id="nav-menu">
+      <a href="index.html" class="navbar__link"><span class="nav-icon">🏠</span> Home</a>
+      <a href="dashboard.html" class="navbar__link"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="pollution.html" class="navbar__link"><span class="nav-icon">🏭</span> Pollution</a>
+      <a href="water.html" class="navbar__link"><span class="nav-icon">💧</span> Water</a>
+      <a href="wildlife.html" class="navbar__link"><span class="nav-icon">🦁</span> Wildlife</a>
+      <a href="weather.html" class="navbar__link"><span class="nav-icon">🌤️</span> Weather</a>
+      <a href="disasters.html" class="navbar__link active"><span class="nav-icon">🚨</span> Disasters</a>
+      <a href="intelligence.html" class="navbar__link"><span class="nav-icon">🧠</span> Intelligence</a>
+    </div>
+  </nav>
+
+  <!-- PAGE CONTENT -->
+  <main class="page">
+    <div class="page__header">
+      <div class="page__header-inner">
+        <div class="page__breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="separator">/</span>
+          <span>Disaster Command Center</span>
+        </div>
+        <h1 class="page__title">
+          <span class="page__title-icon">🚨</span>
+          Disaster Command Center
+        </h1>
+        <p class="page__subtitle">Real-time incident tracking, evacuation warnings, emergency contacts, and community reporting</p>
+      </div>
+    </div>
+
+    <div class="page__content">
+      <!-- Top Split Section: Live Incidents & Map -->
+      <div class="disaster-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-8);">
+        <!-- Active Incidents List -->
+        <div class="disaster-feed-card" style="display: flex; flex-direction: column;">
+          <h2 style="font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--space-4); display: flex; align-items: center; gap: 8px;">
+            📢 Active Emergency Alerts <span class="badge badge-danger" id="active-disasters-count">0</span>
+          </h2>
+          <div class="incident-list" id="disaster-alerts-list" style="flex: 1; overflow-y: auto; max-height: 480px; display: flex; flex-direction: column; gap: var(--space-4);">
+            <!-- Populated by JS -->
+            <div class="skeleton" style="height: 100px;"></div>
+            <div class="skeleton" style="height: 100px;"></div>
+            <div class="skeleton" style="height: 100px;"></div>
+          </div>
+        </div>
+
+        <!-- Live Map -->
+        <div class="chart-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+          <div class="chart-card__header" style="padding: var(--space-4);">
+            <div>
+              <div class="chart-card__title">🗺️ National Disaster Map</div>
+              <div class="chart-card__subtitle">Visualizing live reported incidents across India</div>
+            </div>
+          </div>
+          <div style="flex: 1; min-height: 400px; position: relative;">
+            <div id="disasters-map" style="position: absolute; top:0; left:0; width:100%; height:100%; z-index:1;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Second Grid: Report Form & Help Directory -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-8);">
+        <!-- Report form -->
+        <div class="weather-card-glass">
+          <h2 style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-4);">
+            ✍️ Report an Environmental Sighting/Disaster
+          </h2>
+          <form id="disaster-report-form" style="display: flex; flex-direction: column; gap: var(--space-4);">
+            <div class="form-group">
+              <label for="report-title">Incident Title *</label>
+              <input type="text" id="report-title" placeholder="e.g. Heavy Waterlogging on Link Road" required class="form-control">
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+              <div class="form-group">
+                <label for="report-type">Disaster Type *</label>
+                <select id="report-type" required class="form-control">
+                  <option value="flood">🌊 Flood / Waterlogging</option>
+                  <option value="fire">🔥 Forest Fire / Bush Fire</option>
+                  <option value="cyclone">🌀 Cyclone / Storm</option>
+                  <option value="landslide">⛰️ Landslide / Mudslide</option>
+                  <option value="heatwave">🥵 Extreme Heatwave</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="report-severity">Severity Level *</label>
+                <select id="report-severity" required class="form-control">
+                  <option value="warning">🟡 Warning (Moderate)</option>
+                  <option value="critical">🔴 Critical (High Risk)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="report-location">Location Name *</label>
+              <input type="text" id="report-location" placeholder="e.g. Powai East, Mumbai" required class="form-control">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+              <div class="form-group">
+                <label for="report-lat">Latitude *</label>
+                <input type="number" id="report-lat" step="0.0001" placeholder="e.g. 19.1273" required class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="report-lng">Longitude *</label>
+                <input type="number" id="report-lng" step="0.0001" placeholder="e.g. 72.9050" required class="form-control">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="report-desc">Description & Details *</label>
+              <textarea id="report-desc" rows="3" placeholder="Describe the current situation, damage, and safe routes..." required class="form-control"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="report-name">Your Name</label>
+              <input type="text" id="report-name" placeholder="Public Volunteer" class="form-control">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="margin-top: var(--space-2); align-self: flex-start;">Submit Sighting Report</button>
+          </form>
+        </div>
+
+        <!-- Helpline Directory -->
+        <div class="weather-card-glass" style="display: flex; flex-direction: column;">
+          <h2 style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-4);">
+            📞 Emergency Helpline Directory
+          </h2>
+          <div class="helpline-list" style="display: flex; flex-direction: column; gap: var(--space-3); flex: 1;">
+            <div class="helpline-box">
+              <div class="helpline-number">1078</div>
+              <div>
+                <div class="helpline-label">NDRF National Helpline</div>
+                <div class="helpline-sub">National Disaster Response Force (Delhi Center)</div>
+              </div>
+            </div>
+            <div class="helpline-box">
+              <div class="helpline-number">1070</div>
+              <div>
+                <div class="helpline-label">Central Disaster Mgmt Center</div>
+                <div class="helpline-sub">State Control Rooms and Relief Commissioners</div>
+              </div>
+            </div>
+            <div class="helpline-box">
+              <div class="helpline-number">101</div>
+              <div>
+                <div class="helpline-label">Fire Department Service</div>
+                <div class="helpline-sub">Local fire rescue teams & containment guards</div>
+              </div>
+            </div>
+            <div class="helpline-box">
+              <div class="helpline-number">108</div>
+              <div>
+                <div class="helpline-label">Disaster Ambulance Service</div>
+                <div class="helpline-sub">Medical trauma emergencies and evac help</div>
+              </div>
+            </div>
+            <div class="helpline-box">
+              <div class="helpline-number">100</div>
+              <div>
+                <div class="helpline-label">Police Emergency Helpline</div>
+                <div class="helpline-sub">Local security and area zoning cordons</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preparedness Section -->
+      <div class="weather-card-glass">
+        <h2 style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: var(--space-6); text-align: center;">
+          🛡️ Disaster Preparedness & Safety Guidelines
+        </h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4);">
+          <div class="safety-guide-box">
+            <h3 class="safety-guide-title">🌊 Floods</h3>
+            <ul class="safety-list">
+              <li>Keep phone charged and secure items.</li>
+              <li>Avoid walking or driving in flowing water.</li>
+              <li>Drink boiled or bottled water only.</li>
+              <li>Move to higher ground immediately if urged.</li>
+            </ul>
+          </div>
+          <div class="safety-guide-box">
+            <h3 class="safety-guide-title">🔥 Forest Fires</h3>
+            <ul class="safety-list">
+              <li>Keep windows and doors tightly sealed.</li>
+              <li>Evacuate along cleared route maps.</li>
+              <li>Wear N95 masks to avoid heavy soot.</li>
+              <li>Do not leave campfires unattended.</li>
+            </ul>
+          </div>
+          <div class="safety-guide-box">
+            <h3 class="safety-guide-title">🌀 Cyclones</h3>
+            <ul class="safety-list">
+              <li>Check storm shelter locations.</li>
+              <li>Board up glass windows and clear debris.</li>
+              <li>Do not go outdoors until officially cleared.</li>
+              <li>Store dried food and emergency lighting.</li>
+            </ul>
+          </div>
+          <div class="safety-guide-box">
+            <h3 class="safety-guide-title">🥵 Heatwaves</h3>
+            <ul class="safety-list">
+              <li>Stay out of midday sun (11 AM - 4 PM).</li>
+              <li>Drink plenty of water and ORS.</li>
+              <li>Use fans and damp towels to cool down.</li>
+              <li>Check on children and elderly neighbors.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/disasters.js"></script>
+</body>
+</html>

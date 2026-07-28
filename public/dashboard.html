@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — EcoSentinel</title>
+  <meta name="description" content="EcoSentinel Dashboard: Real-time environmental monitoring KPIs, pollution charts, water quality, and wildlife overview.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🌍</text></svg>">
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="navbar__brand">
+      <div class="navbar__logo">🌍</div>
+      <div class="navbar__title">Eco<span>Sentinel</span></div>
+    </a>
+    <div class="navbar__toggle" id="nav-toggle"><span></span><span></span><span></span></div>
+    <div class="navbar__nav" id="nav-menu">
+      <a href="index.html" class="navbar__link"><span class="nav-icon">🏠</span> Home</a>
+      <a href="dashboard.html" class="navbar__link active"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="pollution.html" class="navbar__link"><span class="nav-icon">🏭</span> Pollution</a>
+      <a href="water.html" class="navbar__link"><span class="nav-icon">💧</span> Water</a>
+      <a href="wildlife.html" class="navbar__link"><span class="nav-icon">🦁</span> Wildlife</a>
+      <a href="weather.html" class="navbar__link"><span class="nav-icon">🌤️</span> Weather</a>
+      <a href="disasters.html" class="navbar__link"><span class="nav-icon">🚨</span> Disasters</a>
+      <a href="intelligence.html" class="navbar__link"><span class="nav-icon">🧠</span> Intelligence</a>
+    </div>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <main class="dashboard">
+    <!-- Header -->
+    <div class="dashboard__header">
+      <div class="dashboard__title-group">
+        <h1>📊 Command Center</h1>
+        <p>Real-time environmental monitoring overview</p>
+      </div>
+      <div class="dashboard__actions">
+        <div class="live-badge">Live Data</div>
+        <div class="last-update">
+          <div class="last-update__dot"></div>
+          <span>Last updated: <span id="last-update-time">--:--:--</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard__content">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="stat-card" data-type="stations">
+          <div class="stat-card__header">
+            <div class="stat-card__icon">📡</div>
+            <div class="stat-card__trend up">↑ Active</div>
+          </div>
+          <div class="stat-card__value" id="kpi-stations">0</div>
+          <div class="stat-card__label">Monitoring Stations</div>
+        </div>
+
+        <div class="stat-card" data-type="aqi">
+          <div class="stat-card__header">
+            <div class="stat-card__icon warning">🌫️</div>
+            <div class="stat-card__trend down">↑ Avg</div>
+          </div>
+          <div class="stat-card__value" id="kpi-aqi">0</div>
+          <div class="stat-card__label">Average AQI (India)</div>
+        </div>
+
+        <div class="stat-card" data-type="species">
+          <div class="stat-card__header">
+            <div class="stat-card__icon cyan">🐾</div>
+            <div class="stat-card__trend up">↑ Tracked</div>
+          </div>
+          <div class="stat-card__value" id="kpi-species">0</div>
+          <div class="stat-card__label">Species Monitored</div>
+        </div>
+
+        <div class="stat-card" data-type="alerts">
+          <div class="stat-card__header">
+            <div class="stat-card__icon danger">🚨</div>
+            <div class="stat-card__trend down">Active</div>
+          </div>
+          <div class="stat-card__value" id="kpi-alerts">0</div>
+          <div class="stat-card__label">Active Alerts</div>
+        </div>
+      </div>
+
+      <!-- Charts Row: Pollution Trend + Alerts -->
+      <div class="dashboard__grid">
+        <div class="chart-card">
+          <div class="chart-card__header">
+            <div>
+              <div class="chart-card__title">🏭 Pollution Trend — New Delhi</div>
+              <div class="chart-card__subtitle">AQI & PM2.5 levels (last 24 readings)</div>
+            </div>
+            <a href="pollution.html" class="btn btn-ghost btn-sm">View Details →</a>
+          </div>
+          <div class="chart-card__body">
+            <div class="chart-wrapper">
+              <canvas id="pollution-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="alerts-panel">
+          <div class="alerts-panel__header">
+            <div class="alerts-panel__title">
+              🚨 Recent Alerts <span class="alerts-panel__count" id="alerts-count">0</span>
+            </div>
+          </div>
+          <div class="alerts-panel__body" id="alerts-feed">
+            <!-- Populated by JS -->
+            <div class="skeleton" style="height: 80px;"></div>
+            <div class="skeleton" style="height: 80px;"></div>
+            <div class="skeleton" style="height: 80px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row: Water Quality + Species Distribution -->
+      <div class="dashboard__grid--equal" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); margin-bottom: var(--space-6);">
+        <div class="chart-card">
+          <div class="chart-card__header">
+            <div>
+              <div class="chart-card__title">💧 Water Quality Trends</div>
+              <div class="chart-card__subtitle">WQI & pH across all stations</div>
+            </div>
+            <a href="water.html" class="btn btn-ghost btn-sm">View Details →</a>
+          </div>
+          <div class="chart-card__body">
+            <div class="chart-wrapper">
+              <canvas id="water-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card__header">
+            <div>
+              <div class="chart-card__title">🦁 Species Distribution</div>
+              <div class="chart-card__subtitle">By classification type</div>
+            </div>
+            <a href="wildlife.html" class="btn btn-ghost btn-sm">View Details →</a>
+          </div>
+          <div class="chart-card__body">
+            <div class="chart-wrapper" style="height: 260px;">
+              <canvas id="species-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Map -->
+      <div class="mini-map">
+        <div class="mini-map__header">
+          <div class="mini-map__title">🗺️ Station Map — AQI Overview</div>
+          <a href="pollution.html" class="btn btn-ghost btn-sm">Expand →</a>
+        </div>
+        <div class="mini-map__body">
+          <div id="mini-map" class="map-container"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

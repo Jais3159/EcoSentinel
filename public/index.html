@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoSentinel — Environmental Monitoring Platform</title>
+  <meta name="description" content="EcoSentinel: Real-time environmental monitoring platform featuring pollution prediction, water quality analysis, and wildlife tracking across India.">
+  <meta name="keywords" content="environmental monitoring, pollution, water quality, wildlife tracking, AQI">
+  <meta property="og:title" content="EcoSentinel — Environmental Monitoring Platform">
+  <meta property="og:description" content="Real-time pollution prediction, water quality analysis, and wildlife tracking.">
+  <meta property="og:type" content="website">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/landing.css">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🌍</text></svg>">
+</head>
+<body>
+  <!-- Background Glow -->
+  <div class="bg-glow"></div>
+
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="navbar__brand">
+      <div class="navbar__logo">🌍</div>
+      <div class="navbar__title">Eco<span>Sentinel</span></div>
+    </a>
+
+    <div class="navbar__toggle" id="nav-toggle" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="navbar__nav" id="nav-menu">
+      <a href="index.html" class="navbar__link active">
+        <span class="nav-icon">🏠</span> Home
+      </a>
+      <a href="dashboard.html" class="navbar__link">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="pollution.html" class="navbar__link">
+        <span class="nav-icon">🏭</span> Pollution
+      </a>
+      <a href="water.html" class="navbar__link">
+        <span class="nav-icon">💧</span> Water
+      </a>
+      <a href="wildlife.html" class="navbar__link">
+        <span class="nav-icon">🦁</span> Wildlife
+      </a>
+      <a href="weather.html" class="navbar__link">
+        <span class="nav-icon">🌤️</span> Weather
+      </a>
+      <a href="disasters.html" class="navbar__link">
+        <span class="nav-icon">🚨</span> Disasters
+      </a>
+      <a href="intelligence.html" class="navbar__link">
+        <span class="nav-icon">🧠</span> Intelligence
+      </a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════ HERO ═══════════════ -->
+  <section class="hero" id="hero">
+    <canvas class="hero__particles" id="hero-particles"></canvas>
+
+    <div class="hero__orb hero__orb--1"></div>
+    <div class="hero__orb hero__orb--2"></div>
+    <div class="hero__orb hero__orb--3"></div>
+
+    <div class="hero__content">
+      <div class="hero__badge">
+        Real-Time Environmental Intelligence
+      </div>
+
+      <h1 class="hero__title">
+        Monitor. Predict.<br>
+        <span class="highlight">Protect Our Planet.</span>
+      </h1>
+
+      <p class="hero__subtitle">
+        Advanced environmental monitoring powered by real-time sensor data, predictive analytics, and interactive visualizations. Track air quality, water health, and wildlife across India.
+      </p>
+
+      <div class="hero__actions">
+        <a href="dashboard.html" class="hero__btn-primary">
+          Open Dashboard →
+        </a>
+        <a href="#features" class="hero__btn-secondary">
+          Explore Features
+        </a>
+      </div>
+    </div>
+
+    <div class="hero__scroll">
+      <span>Scroll to explore</span>
+      <div class="hero__scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ LIVE STATS TICKER ═══════════════ -->
+  <section class="stats-ticker" id="stats-ticker">
+    <div class="container">
+      <div class="stats-ticker__grid">
+        <div class="stats-ticker__item reveal">
+          <div class="stats-ticker__value" id="ticker-stations">0</div>
+          <div class="stats-ticker__label">Monitoring Stations</div>
+          <div class="stats-ticker__sublabel">Active across India</div>
+        </div>
+        <div class="stats-ticker__item reveal">
+          <div class="stats-ticker__value" id="ticker-readings">0</div>
+          <div class="stats-ticker__label">Data Readings</div>
+          <div class="stats-ticker__sublabel">Processed daily</div>
+        </div>
+        <div class="stats-ticker__item reveal">
+          <div class="stats-ticker__value" id="ticker-species">0</div>
+          <div class="stats-ticker__label">Species Tracked</div>
+          <div class="stats-ticker__sublabel">Across 10 wildlife reserves</div>
+        </div>
+        <div class="stats-ticker__item reveal">
+          <div class="stats-ticker__value" id="ticker-uptime">0</div>
+          <div class="stats-ticker__label">Uptime</div>
+          <div class="stats-ticker__sublabel">24/7 monitoring</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FEATURES ═══════════════ -->
+  <section class="features section" id="features">
+    <div class="container">
+      <div class="features__header reveal">
+        <div class="features__label">◆ Core Capabilities</div>
+        <h2 class="features__title">Comprehensive Environmental<br><span class="text-gradient">Monitoring Suite</span></h2>
+        <p class="features__desc">Three powerful modules working together to provide complete environmental intelligence.</p>
+      </div>
+
+      <div class="features__grid">
+        <!-- Pollution Card -->
+        <a href="pollution.html" class="feature-card reveal">
+          <div class="feature-card__icon pollution">🏭</div>
+          <h3 class="feature-card__title">Pollution Prediction</h3>
+          <p class="feature-card__desc">
+            Real-time air quality monitoring with AI-powered 7-day forecasts. Track PM2.5, PM10, NO₂, SO₂, O₃, and CO levels across major Indian cities.
+          </p>
+          <div class="feature-card__tags">
+            <span class="feature-card__tag">AQI Tracking</span>
+            <span class="feature-card__tag">7-Day Forecast</span>
+            <span class="feature-card__tag">Health Advisory</span>
+            <span class="feature-card__tag">City Comparison</span>
+          </div>
+          <div class="feature-card__arrow">
+            Explore Pollution Data <span>→</span>
+          </div>
+        </a>
+
+        <!-- Water Quality Card -->
+        <a href="water.html" class="feature-card reveal">
+          <div class="feature-card__icon water">💧</div>
+          <h3 class="feature-card__title">Water Quality Analysis</h3>
+          <p class="feature-card__desc">
+            Monitor water health across rivers, lakes, and lagoons. Track pH, turbidity, dissolved oxygen, conductivity, and compute Water Quality Index (WQI).
+          </p>
+          <div class="feature-card__tags">
+            <span class="feature-card__tag">10 Stations</span>
+            <span class="feature-card__tag">WQI Index</span>
+            <span class="feature-card__tag">Interactive Map</span>
+            <span class="feature-card__tag">Trend Analysis</span>
+          </div>
+          <div class="feature-card__arrow">
+            Explore Water Data <span>→</span>
+          </div>
+        </a>
+
+        <!-- Wildlife Card -->
+        <a href="wildlife.html" class="feature-card reveal">
+          <div class="feature-card__icon wildlife">🦁</div>
+          <h3 class="feature-card__title">Wildlife Tracking</h3>
+          <p class="feature-card__desc">
+            Track 25 species across India's national parks and wildlife sanctuaries. Monitor conservation status, sightings, migration patterns, and population estimates.
+          </p>
+          <div class="feature-card__tags">
+            <span class="feature-card__tag">25 Species</span>
+            <span class="feature-card__tag">500+ Sightings</span>
+            <span class="feature-card__tag">GPS Mapping</span>
+            <span class="feature-card__tag">Conservation</span>
+          </div>
+          <div class="feature-card__arrow">
+            Explore Wildlife Data <span>→</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="features__header reveal">
+        <div class="features__label">◆ How It Works</div>
+        <h2 class="features__title">From Sensor to <span class="text-gradient">Actionable Insight</span></h2>
+        <p class="features__desc">Our platform transforms raw environmental data into clear, actionable intelligence in four simple steps.</p>
+      </div>
+
+      <div class="how-it-works__steps">
+        <div class="step-card reveal">
+          <div class="step-card__number">01</div>
+          <div class="step-card__icon">📡</div>
+          <h3 class="step-card__title">Data Collection</h3>
+          <p class="step-card__desc">IoT sensors and satellite feeds collect environmental data across monitoring stations in real-time.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-card__number">02</div>
+          <div class="step-card__icon">⚡</div>
+          <h3 class="step-card__title">Processing</h3>
+          <p class="step-card__desc">Data is validated, cleaned, and processed through our analytics pipeline with quality checks.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-card__number">03</div>
+          <div class="step-card__icon">🧠</div>
+          <h3 class="step-card__title">Analysis</h3>
+          <p class="step-card__desc">Machine learning models analyze patterns, detect anomalies, and generate predictive forecasts.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-card__number">04</div>
+          <div class="step-card__icon">📊</div>
+          <h3 class="step-card__title">Visualization</h3>
+          <p class="step-card__desc">Interactive dashboards present insights through charts, maps, and real-time alerts for decision-making.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CTA ═══════════════ -->
+  <section class="cta" id="cta">
+    <div class="container">
+      <div class="cta__card reveal">
+        <h2 class="cta__title">Ready to <span class="text-gradient">Monitor</span> Your Environment?</h2>
+        <p class="cta__desc">Access real-time data, predictions, and insights from our comprehensive environmental monitoring platform.</p>
+        <div class="cta__actions">
+          <a href="dashboard.html" class="hero__btn-primary" style="display: inline-flex;">
+            Launch Dashboard →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a href="index.html" class="navbar__brand" style="display: inline-flex;">
+            <div class="navbar__logo">🌍</div>
+            <div class="navbar__title">Eco<span>Sentinel</span></div>
+          </a>
+          <p class="footer__brand-desc">
+            Advanced environmental monitoring platform providing real-time data on air quality, water health, and wildlife conservation across India.
+          </p>
+        </div>
+        <div>
+          <h4 class="footer__title">Platform</h4>
+          <div class="footer__links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="pollution.html">Pollution</a>
+            <a href="water.html">Water Quality</a>
+            <a href="wildlife.html">Wildlife</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="footer__title">Features</h4>
+          <div class="footer__links">
+            <a href="#">Real-Time Monitoring</a>
+            <a href="#">Predictive Analytics</a>
+            <a href="#">Interactive Maps</a>
+            <a href="#">Alert System</a>
+          </div>
+        </div>
+        <div>
+          <h4 class="footer__title">Resources</h4>
+          <div class="footer__links">
+            <a href="#">API Documentation</a>
+            <a href="#">Data Sources</a>
+            <a href="#">About Us</a>
+            <a href="#">Contact</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 EcoSentinel. Built for a sustainable future.</span>
+        <span>Made with 💚 in India</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Landing page specific: animate stats ticker
+    document.addEventListener('DOMContentLoaded', async () => {
+      initParticles('hero-particles');
+
+      // Load live stats
+      try {
+        const data = await API.get('/dashboard/summary');
+        if (data) {
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                animateCounter(document.getElementById('ticker-stations'), data.totalStations || 18, 2000);
+                animateCounter(document.getElementById('ticker-readings'), 15840, 2500);
+                animateCounter(document.getElementById('ticker-species'), data.totalSpecies || 25, 1500);
+                animateCounter(document.getElementById('ticker-uptime'), 99, 1800, '%');
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.3 });
+
+          observer.observe(document.getElementById('stats-ticker'));
+        }
+      } catch (e) {
+        // Fallback static values
+        animateCounter(document.getElementById('ticker-stations'), 18, 2000);
+        animateCounter(document.getElementById('ticker-readings'), 15840, 2500);
+        animateCounter(document.getElementById('ticker-species'), 25, 1500);
+        animateCounter(document.getElementById('ticker-uptime'), 99, 1800, '%');
+      }
+    });
+  </script>
+</body>
+</html>
