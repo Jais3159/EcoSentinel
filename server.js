@@ -66,12 +66,15 @@ let db;
 
 async function initDb() {
   try {
-    const SQL = await initSqlJs();
+    const SQL = await initSqlJs({
+      locateFile: (file) =>
+        require.resolve(`sql.js/dist/${file}`)
+    });
     if (fs.existsSync(DB_PATH)) {
       const fileBuffer = fs.readFileSync(DB_PATH);
       db = new SQL.Database(fileBuffer);
       console.log('✅ Database connected');
-      
+
       // Ensure prediction_feedback table exists
       db.run(`
         CREATE TABLE IF NOT EXISTS prediction_feedback (
@@ -466,7 +469,7 @@ app.post('/api/disasters/report', (req, res) => {
   try {
     const { type, title, description, location_name, latitude, longitude, severity, reporter_name } = req.body;
     const createdAt = new Date().toISOString();
-    
+
     dbRun(`
       INSERT INTO disasters (type, title, description, location_name, latitude, longitude, severity, reporter_name, recorded_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -492,7 +495,7 @@ app.post('/api/disasters/report', (req, res) => {
 
     const alertTitle = `Disaster Reported: ${title}`;
     const alertMsg = `${description} Location: ${location_name} (Reported by: ${reporter_name || 'Volunteer'}).`;
-    
+
     dbRun(`
       INSERT INTO alerts (type, severity, title, message, source, created_at)
       VALUES (?, ?, ?, ?, ?, ?)
@@ -878,7 +881,7 @@ function buildUnifiedContext() {
       const cityWeather = weather.find(w => w.city === city) || { temp: 28, humidity: 60, wind_speed: 5, description: 'Clear' };
       const cityPollution = pollution.find(p => p.city === city) || { aqi: 100, pm25: 35, pm10: 60, humidity: 60, temperature: 28, wind_speed: 5 };
       const cityDisasters = disasters.filter(d => d.location_name.includes(city) || d.title.includes(city));
-      
+
       const cityWaterRecs = water.filter(w => w.station_name.includes(city) || w.water_body.includes(city));
       const cityAvgWqi = cityWaterRecs.length ? (cityWaterRecs.reduce((sum, w) => sum + w.wqi, 0) / cityWaterRecs.length) : avgWqi;
 
@@ -890,7 +893,7 @@ function buildUnifiedContext() {
           description: `Thermal inversion risk: AQI is extremely high (${cityPollution.aqi}) while wind speed is very low (${cityWeather.wind_speed} km/h), causing stagnation.`
         });
       }
-      
+
       if (cityWeather.temp > 38 && cityWeather.humidity < 35) {
         correlations.push({
           city,
@@ -945,7 +948,7 @@ function calculateCityStress(pollution, weather, wqi, disasters) {
   const wqiFactor = Math.min(1, (100 - wqi) / 60);
   const tempFactor = weather.temp > 35 ? Math.min(1, (weather.temp - 30) / 15) : 0;
   const disasterFactor = disasters.length > 0 ? 0.8 : 0;
-  
+
   const stress = (aqiFactor * 0.35) + (wqiFactor * 0.25) + (tempFactor * 0.15) + (disasterFactor * 0.25);
   return parseFloat(stress.toFixed(2));
 }
@@ -996,12 +999,12 @@ function getConfidenceModifier(module_name) {
       WHERE module_name = ?
       ORDER BY recorded_at DESC LIMIT 10
     `, [module_name]);
-    
+
     if (!recent.length) return 0;
-    
+
     const correctCount = recent.filter(r => r.actual_status === 'correct').length;
     const accuracy = correctCount / recent.length;
-    
+
     return Math.round((accuracy - 0.85) * 40);
   } catch (err) {
     return 0;
@@ -1016,7 +1019,7 @@ function getPredictionsForCity(city, offsets = {}) {
 
   const latestPollution = dbGet('SELECT * FROM pollution_readings WHERE city = ? ORDER BY recorded_at DESC LIMIT 1', [city]) || { aqi: 110, pm25: 45, pm10: 75 };
   const latestWeather = dbGet('SELECT * FROM weather_readings WHERE city = ? ORDER BY recorded_at DESC LIMIT 1', [city]) || { temp: 30, wind_speed: 6, humidity: 55, description: 'Clear' };
-  
+
   const cityWater = dbAll(`
     SELECT w.* FROM water_readings w
     INNER JOIN water_stations ws ON w.station_id = ws.id
@@ -1037,7 +1040,7 @@ function getPredictionsForCity(city, offsets = {}) {
   const aqiWindEffect = (simWind - baseWind) * -15;
   const aqiEmissionsEffect = baseAqi * (simEmissionsFactor - 1);
   const aqiTempEffect = simTemp > 38 && simWind < 5 ? (simTemp - baseTemp) * 8 : 0;
-  
+
   const currentAqiSim = Math.round(Math.max(10, baseAqi + aqiWindEffect + aqiEmissionsEffect + aqiTempEffect));
   const aqi24 = Math.round(currentAqiSim * 1.15 + (Math.random() - 0.5) * 15);
   const aqi48 = Math.round(currentAqiSim * 1.25 + (Math.random() - 0.5) * 25);
@@ -1151,7 +1154,7 @@ function explainPrediction(metric, city, data) {
     if (data.windOffset < 0) reasons.push(`Wind speed decreased by ${Math.abs(data.windOffset.toFixed(1))} km/h (+${Math.round(Math.abs(data.windOffset) * 12)}% dispersion drop)`);
     if (data.windOffset > 0) reasons.push(`Wind speed increased by ${data.windOffset.toFixed(1)} km/h (-${Math.round(data.windOffset * 8)}% dispersion boost)`);
     if (data.simTemp > 38 && data.simWind < 5) reasons.push(`Thermal inversion: high temp (${Math.round(data.simTemp)}°C) + low wind speed traps particulate matters (+15%)`);
-    
+
     if (reasons.length === 0) {
       if (data.baseAqi > 180) reasons.push(`High baseline pollution in ${city} (+35%)`);
       else reasons.push(`Stable atmospheric conditions in ${city} (+10%)`);
@@ -1195,7 +1198,7 @@ function getRiskMatrix(offsets = {}) {
     const aqiVal = cityPreds.metrics.aqi.current;
     const floodVal = cityPreds.metrics.flood.current;
     const tempVal = cityPreds.metrics.temp.current;
-    
+
     const aqiNorm = Math.min(1, aqiVal / 300);
     const floodNorm = floodVal / 100;
     const tempNorm = tempVal > 35 ? Math.min(1, (tempVal - 30) / 15) : 0;
@@ -1460,10 +1463,10 @@ function processAIQuery(question) {
   const context = buildUnifiedContext();
   const health = calculateHealthScore(context);
   const risks = getRiskMatrix();
-  
+
   const delhiPreds = getPredictionsForCity('New Delhi');
   const delhiAqi = delhiPreds.metrics.aqi.current;
-  
+
   const istTimeStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
   // 1. Prediction / Danger queries
@@ -1476,14 +1479,14 @@ function processAIQuery(question) {
 
     return {
       response: `Based on current Environmental Predictions (recorded at ${istTimeStr}):\n\n` +
-                `**New Delhi Forecast:**\n` +
-                `• Today: **${delhiAqi} AQI**\n` +
-                `• Tomorrow (+24h): **${aqiTomorrow} AQI**\n` +
-                `• In 48 Hours (+48h): **${aqi48h} AQI**\n\n` +
-                `**Risk Level: ${risk}**\n\n` +
-                `**Reasoning (Explainable AI):**\n${whyList}\n\n` +
-                `**Confidence Score:** ${confidence}%\n\n` +
-                `**Recommended Action:** Citizens should wear N95 masks and schools should postpone outdoor activities.`,
+        `**New Delhi Forecast:**\n` +
+        `• Today: **${delhiAqi} AQI**\n` +
+        `• Tomorrow (+24h): **${aqiTomorrow} AQI**\n` +
+        `• In 48 Hours (+48h): **${aqi48h} AQI**\n\n` +
+        `**Risk Level: ${risk}**\n\n` +
+        `**Reasoning (Explainable AI):**\n${whyList}\n\n` +
+        `**Confidence Score:** ${confidence}%\n\n` +
+        `**Recommended Action:** Citizens should wear N95 masks and schools should postpone outdoor activities.`,
       module: 'prediction',
       city: 'New Delhi',
       target: 'Delhi AQI Prediction'
@@ -1523,14 +1526,14 @@ function processAIQuery(question) {
 
     return {
       response: `**Simulation Scenario Run** (Run at ${istTimeStr})\n` +
-                `*Simulated Offsets: Temp: ${tempShift > 0 ? '+' : ''}${tempShift}°C, Rain: ${rainShift > 0 ? '+' : ''}${rainShift}mm, Wind: ${windShift > 0 ? '+' : ''}${windShift} km/h, Emissions: ${emissionsShift > 0 ? '+' : ''}${emissionsShift}%*\n\n` +
-                `**Recalculated System Risks:**\n` +
-                `• Highest Risk City: **${topSim.city}** (Combined Score: **${Math.round(topSim.combined * 100)}%** - **${topSim.level}**)\n` +
-                `• AQI Inversion Shift: ${topSim.aqiRisk > 0.7 ? '🔴 CRITICAL STRESS' : '🟢 STABLE'}\n` +
-                `• Hydrological Flood Shift: ${topSim.floodRisk > 0.6 ? '🔴 HIGH FLOOD PROBABILITY' : '🟢 LOW FLOOD PROBABILITY'}\n\n` +
-                `**Causal Cascades (Knowledge Graph):**\n` +
-                `• Temperature shift triggers elevated Heatwave and Wildfire risks.\n` +
-                `• Precipitation runoff causes turbidity spike, dropping WQI values.`,
+        `*Simulated Offsets: Temp: ${tempShift > 0 ? '+' : ''}${tempShift}°C, Rain: ${rainShift > 0 ? '+' : ''}${rainShift}mm, Wind: ${windShift > 0 ? '+' : ''}${windShift} km/h, Emissions: ${emissionsShift > 0 ? '+' : ''}${emissionsShift}%*\n\n` +
+        `**Recalculated System Risks:**\n` +
+        `• Highest Risk City: **${topSim.city}** (Combined Score: **${Math.round(topSim.combined * 100)}%** - **${topSim.level}**)\n` +
+        `• AQI Inversion Shift: ${topSim.aqiRisk > 0.7 ? '🔴 CRITICAL STRESS' : '🟢 STABLE'}\n` +
+        `• Hydrological Flood Shift: ${topSim.floodRisk > 0.6 ? '🔴 HIGH FLOOD PROBABILITY' : '🟢 LOW FLOOD PROBABILITY'}\n\n` +
+        `**Causal Cascades (Knowledge Graph):**\n` +
+        `• Temperature shift triggers elevated Heatwave and Wildfire risks.\n` +
+        `• Precipitation runoff causes turbidity spike, dropping WQI values.`,
       module: 'what-if',
       data: simRisks
     };
@@ -1541,7 +1544,7 @@ function processAIQuery(question) {
     const list = risks.map((r, i) => `${i + 1}. **${r.city}**: Combined Risk Score **${Math.round(r.combined * 100)}%** (Level: **${r.level}**)`).join('\n');
     return {
       response: `**Current Regional Risk Assessment Ranking** (Updated at ${istTimeStr}):\n\n${list}\n\n` +
-                `*Note: Scores represent composite indexing across Air Quality, Flood Probability, and Thermal Heat Load.*`,
+        `*Note: Scores represent composite indexing across Air Quality, Flood Probability, and Thermal Heat Load.*`,
       module: 'risk-assessment'
     };
   }
@@ -1563,9 +1566,9 @@ function processAIQuery(question) {
 
     return {
       response: `**Explainable AI (XAI) Diagnosis — AQI for ${targetCity}**:\n\n` +
-                `**Contributing Factors:**\n${whyList}\n\n` +
-                `**Causal Dependencies (Knowledge Graph):**\n• ${kg}\n\n` +
-                `**Current AQI Value:** ${cPreds.metrics.aqi.current} (Status: ${cPreds.metrics.aqi.risk})`,
+        `**Contributing Factors:**\n${whyList}\n\n` +
+        `**Causal Dependencies (Knowledge Graph):**\n• ${kg}\n\n` +
+        `**Current AQI Value:** ${cPreds.metrics.aqi.current} (Status: ${cPreds.metrics.aqi.risk})`,
       module: 'explainability',
       city: targetCity
     };
@@ -1587,12 +1590,12 @@ function processAIQuery(question) {
 
     return {
       response: `**Safety Assessment for Outdoor Activity — ${targetCity}** (Checked at ${istTimeStr}):\n\n` +
-                `**Decision: ${activityDec.action}**\n` +
-                `• Exposure Risk Score: **${Math.round(activityDec.score * 100)}%**\n` +
-                `• Confidence Level: **${activityDec.confidence}%**\n\n` +
-                `**Evidence Analysed:**\n` +
-                activityDec.evidence.map(e => `• ${e}`).join('\n') + `\n\n` +
-                `**Safety recommendation:** ${activityDec.why}`,
+        `**Decision: ${activityDec.action}**\n` +
+        `• Exposure Risk Score: **${Math.round(activityDec.score * 100)}%**\n` +
+        `• Confidence Level: **${activityDec.confidence}%**\n\n` +
+        `**Evidence Analysed:**\n` +
+        activityDec.evidence.map(e => `• ${e}`).join('\n') + `\n\n` +
+        `**Safety recommendation:** ${activityDec.why}`,
       module: 'decision',
       city: targetCity
     };
@@ -1610,18 +1613,18 @@ function processAIQuery(question) {
     if (q.includes('mumbai')) targetCity = 'Mumbai';
     if (q.includes('bangalore')) targetCity = 'Bangalore';
     if (q.includes('chennai')) targetCity = 'Chennai';
-    
+
     const decs = runDecisionEngine(targetCity);
     const recs = generateRecommendations(decs).filter(r => r.role.toLowerCase().includes(role.toLowerCase().substring(0, 4)));
 
-    const recsText = recs.length 
+    const recsText = recs.length
       ? recs.map(r => `• **[${r.status}]** ${r.advice} *(Confidence: ${r.confidence}%)*`).join('\n')
       : `• No critical recommendations active for role **${role}** in ${targetCity}. Conditions are stable.`;
 
     return {
       response: `**Role-Based Recommendation Dashboard — ${role} in ${targetCity}**:\n\n` +
-                recsText + `\n\n` +
-                `*Source Decisions: ${recs.map(r => r.sourceDecision).join(', ') || 'General Baselines'}*`,
+        recsText + `\n\n` +
+        `*Source Decisions: ${recs.map(r => r.sourceDecision).join(', ') || 'General Baselines'}*`,
       module: 'recommendation',
       city: targetCity
     };
@@ -1635,17 +1638,17 @@ function processAIQuery(question) {
     if (q.includes('wind')) entity = 'low_wind';
     if (q.includes('wildfire')) entity = 'wildfire_risk';
     if (q.includes('turbidity')) entity = 'water_turbidity';
-    
+
     const node = KNOWLEDGE_GRAPH[entity];
     const connections = getKnowledgeGraphConnections(entity);
 
     return {
       response: `**Knowledge Graph Causal Chain explorer**:\n\n` +
-                `• **Target Node:** ${node.name}\n` +
-                `• **Description:** ${node.description}\n` +
-                `• **Causal Factors (Why it happens):** ${connections.causes.join(', ') || 'Direct environmental primary event'}\n` +
-                `• **Cascading Effects (What it triggers):** ${connections.effects.join(', ')}\n\n` +
-                `*Research Note: The Context Fusion engine monitors these dependencies to warn authorities about downstream impacts.*`,
+        `• **Target Node:** ${node.name}\n` +
+        `• **Description:** ${node.description}\n` +
+        `• **Causal Factors (Why it happens):** ${connections.causes.join(', ') || 'Direct environmental primary event'}\n` +
+        `• **Cascading Effects (What it triggers):** ${connections.effects.join(', ')}\n\n` +
+        `*Research Note: The Context Fusion engine monitors these dependencies to warn authorities about downstream impacts.*`,
       module: 'knowledge-graph'
     };
   }
@@ -1663,13 +1666,13 @@ function processAIQuery(question) {
 
     return {
       response: `**Environmental Intelligence Engine — Verification Stats**:\n\n` +
-                `• **Global Verification Rate:** **${accuracyRate}%**\n` +
-                `• **Total Predictions Tracked:** ${stats.total}\n` +
-                `• **Validated Correct:** ${stats.correct}\n` +
-                `• **Validated Incorrect:** ${stats.total - stats.correct}\n\n` +
-                `**Learning Feedback Loop Activity:**\n` +
-                `• Prediction confidence models auto-calibrated using real-world telemetry every hour.\n` +
-                `• Current prediction weight adjustment: **+2.4%** due to sustained high accuracy.`,
+        `• **Global Verification Rate:** **${accuracyRate}%**\n` +
+        `• **Total Predictions Tracked:** ${stats.total}\n` +
+        `• **Validated Correct:** ${stats.correct}\n` +
+        `• **Validated Incorrect:** ${stats.total - stats.correct}\n\n` +
+        `**Learning Feedback Loop Activity:**\n` +
+        `• Prediction confidence models auto-calibrated using real-world telemetry every hour.\n` +
+        `• Current prediction weight adjustment: **+2.4%** due to sustained high accuracy.`,
       module: 'learning-feedback'
     };
   }
@@ -1680,22 +1683,22 @@ function processAIQuery(question) {
     const details = Object.entries(breakdown).map(([k, v]) => `• **${v.name}** (Weight ${v.weight}%): **${v.score}/100** (${v.value})`).join('\n');
     return {
       response: `**India Environmental Health Index: ${health.overall}/100**\n\n` +
-                `**Factor Analysis Breakdown:**\n${details}\n\n` +
-                `*Status: ${health.overall > 70 ? '🟢 Stable condition with localized stresses.' : '🔴 Significant environmental distress.'}*`,
+        `**Factor Analysis Breakdown:**\n${details}\n\n` +
+        `*Status: ${health.overall > 70 ? '🟢 Stable condition with localized stresses.' : '🔴 Significant environmental distress.'}*`,
       module: 'health-score'
     };
   }
 
   return {
     response: `Hello! I am the **Environmental Intelligence Engine Orchestrator**.\n\n` +
-              `I can answer complex predictive and risk-analysis questions using our Context Fusion pipeline. Try asking me:\n` +
-              `1. *"Will Delhi become dangerous tomorrow?"* (Prediction & XAI)\n` +
-              `2. *"What if rainfall increases by 45mm?"* (What-If Simulator)\n` +
-              `3. *"Which city has the highest risk?"* (Risk Assessment)\n` +
-              `4. *"Is it safe to jog in Mumbai?"* (Decision Engine)\n` +
-              `5. *"What should schools do in Delhi?"* (Role-Based Recommendations)\n` +
-              `6. *"Show me the health score breakdown"* (Health Score)\n` +
-              `7. *"How accurate are your predictions?"* (Model Performance Stats)`,
+      `I can answer complex predictive and risk-analysis questions using our Context Fusion pipeline. Try asking me:\n` +
+      `1. *"Will Delhi become dangerous tomorrow?"* (Prediction & XAI)\n` +
+      `2. *"What if rainfall increases by 45mm?"* (What-If Simulator)\n` +
+      `3. *"Which city has the highest risk?"* (Risk Assessment)\n` +
+      `4. *"Is it safe to jog in Mumbai?"* (Decision Engine)\n` +
+      `5. *"What should schools do in Delhi?"* (Role-Based Recommendations)\n` +
+      `6. *"Show me the health score breakdown"* (Health Score)\n` +
+      `7. *"How accurate are your predictions?"* (Model Performance Stats)`,
     module: 'orchestrator'
   };
 }
@@ -2120,7 +2123,7 @@ setInterval(async () => {
     const citiesKeys = Object.keys(WAQI_CITIES);
     const city = citiesKeys[Math.floor(Math.random() * citiesKeys.length)];
     const latest = dbGet('SELECT * FROM weather_readings WHERE city = ? ORDER BY recorded_at DESC LIMIT 1', [city]);
-    
+
     const tempFactor = Math.sin((now.getHours() / 24) * Math.PI * 2 - Math.PI / 2);
     const baseTemp = latest ? latest.temp : (26 + 6 * tempFactor);
     const baseHumidity = latest ? latest.humidity : (60 - 15 * tempFactor);
@@ -2230,7 +2233,7 @@ setInterval(async () => {
     io.emit('newDisaster', disasterPayload);
 
     const alertTitle = `Disaster System Alert: ${title}`;
-    
+
     dbRun(`
       INSERT INTO alerts (type, severity, title, message, source, created_at)
       VALUES (?, ?, ?, ?, ?, ?)
